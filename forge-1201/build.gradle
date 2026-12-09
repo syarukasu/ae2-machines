@@ -155,8 +155,13 @@ tasks.register('createMixinMappings') {
 }
 tasks.named('compileJava', JavaCompile) {
     dependsOn 'createMixinMappings'
+    outputs.file('build/mixinMappings/shadows.srg')
     options.compilerArgs += ['-AreobfSrgFile=' + file('build/mixinMappings/output.srg').absolutePath,
+                            '-AoutSrgFile=' + file('build/mixinMappings/shadows.srg').absolutePath,
                             '-AoutRefMapFile=' + file('build/classes/java/main/ae2machines.refmap.json').absolutePath]
+}
+tasks.matching { it.name in ['reobfJar', 'reobfJarJar'] }.configureEach {
+    extraMappings.from(file('build/mixinMappings/shadows.srg'))
 }
 tasks.named('jar') {
     manifest.attributes('MixinConfigs': 'ae2machines.mixins.json')
