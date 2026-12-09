@@ -97,8 +97,8 @@ minecraft {
     }
 }
 repositories { flatDir { dirs '../deps' } }
-def acoVersion = project.findProperty('acoTestVersion') ?: 'machines.2'
-def acoCompileVersion = 'machines.2'
+def acoVersion = project.findProperty('acoTestVersion') ?: '3.0.0'
+def acoCompileVersion = '3.0.0'
 def ae2Version = project.findProperty('ae2TestVersion') ?: '15.4.10'
 dependencies {
     prismAcceptanceCompileOnly fg.deobf('mekanism:Mekanism:1.20.1-10.4.16.80:generators') { transitive = false }

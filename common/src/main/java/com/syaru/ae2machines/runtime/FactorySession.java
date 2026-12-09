@@ -85,15 +85,9 @@ public class FactorySession implements ICraftingProvider,IActionHost,FactoryHand
           ExternalRecovery.register(level,result[0]);return result[0];
         } catch(RuntimeException e) { if(result[0]!=null)result[0].close();throw e; }
     }
+    /** ACO API v5 claims a session as a provider through MachinesV5BatchAdapter; no subclass is needed. */
     private static FactorySession openLane(BaseAccelerator host,UUID id,int lane,FactoryJournal shared) {
-        if(!com.syaru.ae2machines.compat.OptionalAco.available()) return new FactorySession(host,id,lane,shared);
-        try {
-            return (FactorySession)Class.forName("com.syaru.ae2machines.compat.aco.AcoFactorySession")
-                    .getConstructor(BaseAccelerator.class,UUID.class,int.class,FactoryJournal.class).newInstance(host,id,lane,shared);
-        } catch(java.lang.reflect.InvocationTargetException e) {
-            if(e.getCause() instanceof RuntimeException error) throw error;
-            throw new IllegalStateException(e.getCause());
-        } catch(ReflectiveOperationException e) { throw new IllegalStateException("ACO provider binding failed",e); }
+        return new FactorySession(host,id,lane,shared);
     }
 
     public FactorySession(BaseAccelerator host,UUID id) { this(host,id,0); }

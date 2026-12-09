@@ -1,37 +1,45 @@
 package com.syaru.ae2machines.compat;
 
-/** No static reference to ACO on the mandatory mod-loading path. */
+/**
+ * Optional ACO v5 integration with zero static reference to ACO on the mandatory mod-loading path.
+ * Replaces deleted v1/v4 batch probes with a single check for {@code AcoV5.API_VERSION >= 5}.
+ */
 public final class OptionalAco {
-    private OptionalAco() {}
-    public static boolean available() {
-        return legacyProcessing() || transactional();
+
+    private static final String ACO_V5_CLASS = "com.syaru.ae2craftingoptimizer.unified.AcoV5";
+    private static final int MIN_API_VERSION = 5;
+
+    private OptionalAco() {
     }
-    public static boolean legacyProcessing() {
+
+    /** Returns {@code true} when ACO 3.x (API v5) is loaded on the classpath. */
+    public static boolean v5Available() {
         try {
-            Class<?> api = Class.forName("com.syaru.ae2craftingoptimizer.api.processing.ProcessingPatternBatchTarget", false,
-                    OptionalAco.class.getClassLoader());
-            return api.getField("API_VERSION").getInt(null) == 1;
-        } catch (ClassNotFoundException | NoSuchFieldException | IllegalAccessException | LinkageError e) {
+            final Class<?> api = Class.forName(ACO_V5_CLASS, false, OptionalAco.class.getClassLoader());
+            return api.getField("API_VERSION").getInt(null) >= MIN_API_VERSION;
+        } catch (final ClassNotFoundException | NoSuchFieldException | IllegalAccessException | LinkageError absent) {
             return false;
         }
     }
-    public static boolean transactional() {
-        try {
-            var api=Class.forName("com.syaru.ae2craftingoptimizer.api.batch.v2.PatternBatchV2Api",false,OptionalAco.class.getClassLoader());
-            return api.getField("API_VERSION").getInt(null)==4;
-        }catch(ClassNotFoundException|NoSuchFieldException|IllegalAccessException|LinkageError error){return false;}
+
+    public static boolean available() {
+        return v5Available();
     }
-    public static boolean exactProcessing() {
-        try {Class.forName("com.syaru.ae2craftingoptimizer.api.craftingtable.CraftingTableBatchTarget",false,OptionalAco.class.getClassLoader())
-                .getMethod("aco$supportsExactPattern",appeng.api.crafting.IPatternDetails.class);return true;}
-        catch(ReflectiveOperationException|LinkageError absent){return false;}
-    }
+
+    /** Registers AE2 Machines' Contract 3 batch adapters into ACO v5. */
     public static void initialize() {
-        if(!transactional() || legacyProcessing())return;
-        try {
-            Class.forName("com.syaru.ae2machines.compat.aco.MachinesBatchAdapter").getMethod("register").invoke(null);
-            if(exactProcessing())Class.forName("com.syaru.ae2machines.compat.aco.AcoWorldBatchAdapter").getMethod("register").invoke(null);
+        if (!v5Available()) {
+            return;
         }
-        catch(ReflectiveOperationException error){throw new IllegalStateException("ACO Batch V2 integration could not register",error);}
+        try {
+            Class.forName("com.syaru.ae2machines.compat.aco.MachinesV5BatchAdapter")
+                    .getMethod("register")
+                    .invoke(null);
+            Class.forName("com.syaru.ae2machines.compat.aco.WorldV5BatchAdapter")
+                    .getMethod("register")
+                    .invoke(null);
+        } catch (final ReflectiveOperationException error) {
+            throw new IllegalStateException("ACO API v5 batch adapter registration failed", error);
+        }
     }
 }

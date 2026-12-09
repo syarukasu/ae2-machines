@@ -68,17 +68,8 @@ public final class MachinesMod {
     public static final net.neoforged.neoforge.registries.DeferredHolder<MenuType<?>,MenuType<AcceleratorMenu>> MENU=MENUS.register("spatial_accelerator",()->net.neoforged.neoforge.common.extensions.IMenuTypeExtension.create(AcceleratorMenu::fromNetwork));
     public static final net.neoforged.neoforge.registries.DeferredHolder<BlockEntityType<?>,BlockEntityType<SpatialIOPortBlockEntity>> ENCODER_ENTITY=ENTITIES.register("virtual_spatial_io_port",()->BlockEntityType.Builder.of((pos,state)->new SpatialIOPortBlockEntity(MachinesMod.ENCODER_ENTITY.get(),pos,state),ENCODER.get()).build(null));
     private static AcceleratorEntity accelerator(BlockPos pos,BlockState state) {
-        if(OptionalAco.exactProcessing())try {
-            return (AcceleratorEntity)Class.forName("com.syaru.ae2machines.platform.ExactAcoAcceleratorEntity")
-                    .getConstructor(BlockPos.class,BlockState.class).newInstance(pos,state);
-        }catch(ReflectiveOperationException failure){throw new IllegalStateException("ACO exact native worker binding failed",failure);}
-        if (!OptionalAco.legacyProcessing()) return new AcceleratorEntity(pos,state);
-        try {
-            return (AcceleratorEntity) Class.forName("com.syaru.ae2machines.platform.AcoAcceleratorEntity")
-                    .getConstructor(BlockPos.class,BlockState.class).newInstance(pos,state);
-        } catch (ReflectiveOperationException error) {
-            throw new IllegalStateException("Present ACO API could not bind the processing worker",error);
-        }
+        // ACO API v5 reaches factories through its batch target registry, not through the entity type.
+        return new AcceleratorEntity(pos,state);
     }
     private static appeng.blockentity.spatial.SpatialPylonBlockEntity marker(BlockPos pos,BlockState state) {
         return new appeng.blockentity.spatial.SpatialPylonBlockEntity(MARKER_ENTITY.get(),pos,state);

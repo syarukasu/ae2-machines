@@ -90,8 +90,8 @@ neoForge {
     addModdingDependenciesTo sourceSets.test
     addModdingDependenciesTo sourceSets.gameTest
 }
-def acoVersion = project.findProperty('acoTestVersion') ?: 'machines.3'
-def acoCompileVersion = 'machines.3'
+def acoVersion = project.findProperty('acoTestVersion') ?: '3.0.0'
+def acoCompileVersion = '3.0.0'
 dependencies {
     implementation "org.appliedenergistics:appliedenergistics2:${project.hasProperty('withMeAccess')?'19.2.18':'19.2.17'}"
     runtimeOnly 'org.appliedenergistics:guideme:21.1.17'
