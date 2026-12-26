@@ -11,6 +11,8 @@ sourceSets.main.java.srcDir '../common/src/main/java'
 sourceSets.main.java.srcDir '../engine/src/main/java'
 sourceSets.main.resources.srcDir '../common/src/main/resources'
 sourceSets.test.java.srcDir '../common/src/test/java'
+// Compile-only signatures of ACO's API v5 (contract 3). Never bundled.
+sourceSets { acoApi { java.srcDir '../common/src/acoApi/java' } }
 sourceSets {
     gameTest {
         java.srcDir '../common/src/gameTest/java'
@@ -94,6 +96,7 @@ neoForge {
 def acoVersion = project.findProperty('acoTestVersion') ?: 'machines.3'
 def acoCompileVersion = 'machines.3'
 dependencies {
+    compileOnly sourceSets.acoApi.output
     implementation "org.appliedenergistics:appliedenergistics2:${project.hasProperty('withMeAccess')?'19.2.18':'19.2.17'}"
     runtimeOnly 'org.appliedenergistics:guideme:21.1.17'
     compileOnly files('../deps/me-access-neoforge-0.1.0-alpha.11-virtual-cells.1.jar')

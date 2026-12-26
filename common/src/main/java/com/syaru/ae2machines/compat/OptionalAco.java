@@ -26,7 +26,22 @@ public final class OptionalAco {
                 .getMethod("aco$supportsExactPattern",appeng.api.crafting.IPatternDetails.class);return true;}
         catch(ReflectiveOperationException|LinkageError absent){return false;}
     }
+    /**
+     * ACO 3: API v5. Asked while mixins are still being chosen, so of a class that needs nothing else:
+     * its entry point would load AE2's classes before their mixins are applied.
+     */
+    public static boolean v5() {
+        try {
+            return Class.forName("com.syaru.ae2craftingoptimizer.v3.api.v5.AcoApiVersion",false,OptionalAco.class.getClassLoader())
+                    .getField("API_VERSION").getInt(null)>=5;
+        }catch(ReflectiveOperationException|LinkageError absent){return false;}
+    }
     public static void initialize() {
+        if(v5()) {
+            try{Class.forName("com.syaru.ae2machines.compat.aco.v5.FactoryBatchTarget").getMethod("register").invoke(null);}
+            catch(ReflectiveOperationException error){throw new IllegalStateException("ACO API v5 integration could not register",error);}
+            return;
+        }
         if(!transactional() || legacyProcessing())return;
         try {
             Class.forName("com.syaru.ae2machines.compat.aco.MachinesBatchAdapter").getMethod("register").invoke(null);

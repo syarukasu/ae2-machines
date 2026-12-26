@@ -168,7 +168,8 @@ public final class NativeWorldBatches {
         @Override public int getPatternPriority(){return provider.getLogic().getPriority();}
         @Override public boolean isBusy(){return provider.isRemoved() || !session.isOnline() || !provider.getMainNode().isActive() || provider.getLogic().isBusy();}
         @Override public boolean pushPattern(IPatternDetails pattern,KeyCounter[] holders){return pushPatterns(pattern,holders,1);}
-        @Override public int normalBatchLimit(IPatternDetails pattern,int limit) {
+        @Override public int normalBatchLimit(IPatternDetails pattern,int limit){return (int)batchLimit(pattern,limit);}
+        @Override public long batchLimit(IPatternDetails pattern,long limit) {
             if(limit<=0 || isBusy() || session.host().migratingAcceleration())return 0;
             var t=target(provider.getBlockPos(),pattern).orElse(null);if(t==null)return 0;
             if(!((NativeWorldProvider)provider.getLogic()).machines$countedTarget(pattern,t.machine()))return 0;
@@ -177,10 +178,13 @@ public final class NativeWorldBatches {
             if(old==null && (!idle(t) || busy(t.machine())))return 0;
             var room=old==null?session.runtime().lanes().multiply(session.runtime().speed().divide(t.profile().recipe().duration()).max(BigInteger.ONE))
                     :old.runtime.appendRoom(t.profile().recipe());
-            return room.min(BigInteger.valueOf(limit)).intValueExact();
+            room=room.min(BigInteger.valueOf(limit));
+            for(var totals:List.of(t.profile().recipe().inputs(),t.profile().recipe().outputs()))for(var amount:totals.values())room=room.min(BigInteger.valueOf(Long.MAX_VALUE).divide(amount));
+            return room.longValueExact();
         }
-        @Override public boolean pushPatterns(IPatternDetails pattern,KeyCounter[] holders,int executions) {
-            if(executions<=0 || normalBatchLimit(pattern,executions)!=executions)return false;
+        @Override public boolean pushPatterns(IPatternDetails pattern,KeyCounter[] holders,int executions){return pushBatch(pattern,holders,executions);}
+        @Override public boolean pushBatch(IPatternDetails pattern,KeyCounter[] holders,long executions) {
+            if(executions<=0 || batchLimit(pattern,executions)!=executions)return false;
             var t=target(provider.getBlockPos(),pattern).orElseThrow();var recipe=t.profile().recipe();
             var count=BigInteger.valueOf(executions);var provided=new LinkedHashMap<AEKey,BigInteger>();
             for(var holder:holders)for(var input:holder)provided.merge(input.getKey(),BigInteger.valueOf(input.getLongValue()),BigInteger::add);

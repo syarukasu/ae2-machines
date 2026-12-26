@@ -1,3 +1,10 @@
+# Unreleased
+
+- ACO 3（API v5）に対応しました。ACO 3は注文を自分で実行するため、AE2の `executeCrafting` に入る従来の数量一括の受け渡しは呼ばれません。
+  同じ受け付けをACOの連携契約3（`AcoBatchTargetSpi`）から行います。固定レシピは各プロバイダの機械へ、出力が変動するレシピは要求台帳へ渡します。
+- ACO 3がある環境では、`CraftingCpuHandoffMixin` と `AdvancedCpuHandoffMixin` を適用しません。旧ACO・ACOなしの経路は変更していません。
+- ACO経由の受け付けは、AE2単体の経路が書くCPUの復旧イメージを作りません。異常終了後は、従来どおり照合が済むまでセルを開きません。
+
 # AE2 Machines 0.1.4
 
 Minecraft **1.20.1 Forge** / **1.21.1 NeoForge** 向けの実験的プレリリースです。

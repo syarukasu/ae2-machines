@@ -7,6 +7,8 @@
    and destination machine. Identical unstarted requests can append to one job.
    Input holders, native CPU waiting amounts and native operation allowances
    remain authoritative. No new CPU or transfer throttle is added.
+   Under ACO 3 (API v5) AE2's push loop runs no job, so the same admission is asked by ACO's executor through
+   `FactoryBatchTarget` (contract 3): per provider, appended to unstarted work, down to a single execution.
 2. A pattern is a request, not a receipt. The original machine processor must
    validate/consume the exact inputs and paid energy. Only its actual outputs
    are delivered. Q and owned work quantities remain BigInteger.
