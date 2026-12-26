@@ -529,13 +529,20 @@ public class FactorySession implements CountedCraftingProvider,IActionHost,Facto
         return pushPatterns(pattern,holders,1);
     }
     public int normalBatchLimit(IPatternDetails pattern,int limit) {
-        if(assemblyProvider!=null)return 0;
-        if(limit<2 || isBusy() || blueprint.getBoolean("blocking"))return 0;
-        var recipe=runtime.resolve(pattern);
-        return recipe.isEmpty()?0:runtime.appendRoom(recipe.get()).min(BigInteger.valueOf(limit)).intValueExact();
+        return limit<2?0:(int)batchLimit(pattern,limit);
     }
-    public boolean pushPatterns(IPatternDetails pattern,KeyCounter[] holders,int executions) {
-        if(executions<=0 || executions>1 && normalBatchLimit(pattern,executions)!=executions)return false;
+    @Override public boolean counts(IPatternDetails pattern){return assemblyProvider==null && !blueprint.getBoolean("blocking") && runtime.resolve(pattern).isPresent();}
+    @Override public long batchLimit(IPatternDetails pattern,long limit) {
+        if(assemblyProvider!=null || limit<=0 || isBusy() || blueprint.getBoolean("blocking"))return 0;
+        var recipe=runtime.resolve(pattern);if(recipe.isEmpty())return 0;
+        var room=runtime.appendRoom(recipe.get()).min(BigInteger.valueOf(limit));
+        for(var totals:List.of(recipe.get().inputs(),recipe.get().outputs()))for(var amount:totals.values())
+            room=room.min(BigInteger.valueOf(Long.MAX_VALUE).divide(amount));
+        return room.longValueExact();
+    }
+    public boolean pushPatterns(IPatternDetails pattern,KeyCounter[] holders,int executions){return pushBatch(pattern,holders,executions);}
+    @Override public boolean pushBatch(IPatternDetails pattern,KeyCounter[] holders,long executions) {
+        if(executions<=0 || executions>1 && batchLimit(pattern,executions)!=executions)return false;
         if(isBusy()) return false;
         if(assemblyProvider!=null) {
             boolean[] accepted={false};

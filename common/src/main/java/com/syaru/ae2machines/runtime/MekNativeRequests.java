@@ -63,6 +63,11 @@ public final class MekNativeRequests {
         var per=PatternProgram.inputTotals(pattern);var out=PatternProgram.outputTotals(pattern);
         return candidates(pattern).stream().anyMatch(c->MekVariableWork.guarantees(c.machine,per,out));
     }
+    /** Whether a machine that takes the pattern is free now. */
+    public boolean available(appeng.api.crafting.IPatternDetails pattern){
+        return session.isOnline() && !session.host().migratingAcceleration() && candidates(pattern).stream()
+                .anyMatch(c->!session.batches().busy(c.machine.getBlockPos()) && !busy(c.machine.getBlockPos()));
+    }
     public boolean acceptExact(Request request,Map<AEKey,BigInteger> expected){return accept(request,Route.EXACT,"",expected);}
     public boolean acceptV2(Request request,Map<AEKey,BigInteger> expected,String fingerprint){return accept(request,Route.V2,fingerprint,expected);}
     public boolean accept(Request request){

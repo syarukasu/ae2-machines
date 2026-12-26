@@ -11,6 +11,8 @@ sourceSets.main.java.srcDir '../common/src/main/java'
 sourceSets.main.java.srcDir '../engine/src/main/java'
 sourceSets.main.resources.srcDir '../common/src/main/resources'
 sourceSets.test.java.srcDir '../common/src/test/java'
+// Compile-only signatures of ACO's API v5 (contract 3). Never bundled.
+sourceSets { acoApi { java.srcDir '../common/src/acoApi/java' } }
 sourceSets {
     gameTest {
         java.srcDir '../common/src/gameTest/java'
@@ -102,6 +104,7 @@ def acoVersion = project.findProperty('acoTestVersion') ?: 'machines.2'
 def acoCompileVersion = 'machines.2'
 def ae2Version = project.findProperty('ae2TestVersion') ?: '15.4.10'
 dependencies {
+    compileOnly sourceSets.acoApi.output
     prismAcceptanceCompileOnly fg.deobf('mekanism:Mekanism:1.20.1-10.4.16.80:generators') { transitive = false }
     minecraft 'net.minecraftforge:forge:1.20.1-47.4.20'
     implementation fg.deobf("appeng:appliedenergistics2-forge:${ae2Version}")
