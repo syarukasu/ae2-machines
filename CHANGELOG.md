@@ -1,4 +1,4 @@
-# Unreleased
+# AE2 Machines 0.1.4.1
 
 - ACO 3（API v5）に対応しました。ACO 3は注文を自分で実行するため、AE2の `executeCrafting` に入る従来の数量一括の受け渡しは呼ばれません。
   同じ受け付けをACOの連携契約3（`AcoBatchTargetSpi`）から行います。固定レシピは各プロバイダの機械へ、出力が変動するレシピは要求台帳へ渡します。

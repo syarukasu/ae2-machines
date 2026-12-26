@@ -1,6 +1,6 @@
 # AE2 Machines
 
-**0.1.4 Pre-release** | Minecraft 1.20.1 Forge / 1.21.1 NeoForge
+**0.1.4.1 Pre-release** | Minecraft 1.20.1 Forge / 1.21.1 NeoForge
 
 ## 日本語
 

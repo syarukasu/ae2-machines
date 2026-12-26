@@ -4,7 +4,7 @@ plugins {
 }
 allprojects {
     group = 'com.syaru.ae2machines'
-    version = providers.gradleProperty('candidateVersion').getOrElse('0.1.4')
+    version = providers.gradleProperty('candidateVersion').getOrElse('0.1.4.1')
     repositories {
         mavenCentral()
         maven { url = 'https://modmaven.dev' }
