@@ -119,6 +119,8 @@ public final class MekWorldParallel {
         var baseline=cachedAccess.machines$baseline();var post=cachedAccess.machines$postProcess();
         // The supplier follows the owning cell, including detach/reinsert and recipe-cache reuse.
         cached.setBaselineMaxOperations(()->{
+            // Ordinary worlds keep the machine's own operations, stack upgrades included, for the whole recipe.
+            if(!(machine.getLevel() instanceof ServerLevel level) || !NativeCellWorlds.owns(level))return baseline.getAsInt();
             if(progress(machine,process)>0)return operations(machine,process);
             return (int)Math.min(Integer.MAX_VALUE,(long)baseline.getAsInt()*operations(machine,process));
         });
